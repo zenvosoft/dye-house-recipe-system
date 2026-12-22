@@ -1,0 +1,19 @@
+{{define "content"}}
+{{$d := .D}}{{$b := .D.Batch}}
+<div class="page-head"><h1>Weigh {{$b.Code}}</h1><a class="button ghost" href="/batches/{{$b.ID}}">Back to the dye lot</a></div>
+<p>{{template "swatch" .D.Shade.Std}} {{.D.Shade.Label}}, {{num $b.Kg}} kg in {{num $b.Litres}} L{{if $b.Round}}, <strong>correction {{$b.Round}}</strong>{{end}}. {{if ne $b.State "weighing"}}This dye lot is not being weighed now.{{else if .D.ToWeigh}}{{.D.ToWeigh}} to weigh.{{else}}Everything is weighed.{{end}}</p>
+{{range .D.Items}}{{if eq .Item.Round $b.Round}}{{$it := .Item}}
+<section class="card weigh{{if .Item.Done}} done{{end}}">
+<h2><span class="stage" title="Dosing stage">{{.Item.Dose}}</span> {{.Material.Label}} <span class="hint">{{.Item.AmountText}} {{.Item.UnitText}}</span></h2>
+{{if .Item.Done}}<div class="actions"><p>{{badge "good" "Weighed"}} {{.Item.ActualText}} of lot {{.Lot.Lot}} by {{.Item.By}}, error {{printf "%+.2f" .Item.Error}} %</p>
+{{if eq $b.State "weighing"}}<form method="post" action="/items/{{.Item.ID}}/undo" data-confirm="Put the material back into stock?">{{csrf $}}<button class="ghost" type="submit">Undo</button></form>{{end}}</div>
+{{else if .Choices}}
+{{if eq $d.Failed .Item.ID}}<p class="flash error" role="alert">{{$d.Error}}</p>{{end}}
+<form method="post" action="/items/{{.Item.ID}}/weigh">{{csrf $}}<input type="hidden" name="batch_id" value="{{$b.ID}}">
+<div class="lots">{{range $i, $c := .Choices}}<label class="lot"><input type="radio" name="lot_id" value="{{.Lot.ID}}" required{{if and (eq $d.Failed $it.ID) (eq $d.Lot .Lot.ID)}} checked{{else if and (ne $d.Failed $it.ID) (eq $i 0)}} checked{{end}}>
+<span><strong class="target">{{num .Want}} g</strong><br>Lot {{.Lot.Lot}}, strength {{num .Lot.Strength}} %{{if .Same}} {{badge "info" "Last good lot"}}{{end}}<br><span class="hint">{{.LeftText}} kg left{{if not .Lot.Expires.IsZero}}, use until {{date .Lot.Expires}}{{end}}</span></span></label>{{end}}</div>
+<div class="inline"><div class="field"><label for="g-{{.Item.ID}}">Weighed, g</label><input id="g-{{.Item.ID}}" type="number" step="any" min="0" name="grams" value="{{if eq $d.Failed .Item.ID}}{{$d.Grams}}{{end}}" required></div><button type="submit">Save weight</button><span class="hint">Tolerance ±{{num .Item.Tol}} %</span></div></form>
+{{else if eq $b.State "weighing"}}<p class="flash error">No approved lot with stock. <a href="/materials/{{.Material.ID}}">Open the material</a></p>{{end}}
+</section>{{end}}{{end}}
+<p class="hint">Weight of a dye = kg of fabric × % × 10 × machine factor / lot strength. Weight of a chemical = litres × g/L / lot strength. Use one lot for one weighing: two lots of the same dye in one bath are a common reason for a wrong shade.</p>
+{{end}}

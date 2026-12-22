@@ -1,0 +1,25 @@
+{{define "lotstate"}}{{$s := .State}}{{if eq $s "released"}}{{badge "good" .StateText}}{{else if eq $s "rejected"}}{{badge "bad" .StateText}}{{else if eq $s "cancelled"}}{{badge "muted" .StateText}}{{else if eq $s "deciding"}}{{badge "warn" .StateText}}{{else}}{{badge "info" .StateText}}{{end}}{{end}}
+
+{{define "recipestate"}}{{if eq .State "approved"}}{{badge "good" "Approved"}}{{else if eq .State "draft"}}{{badge "warn" "Draft"}}{{else if eq .State "superseded"}}{{badge "muted" "Superseded"}}{{else}}{{badge "bad" "Withdrawn"}}{{end}}{{end}}
+
+{{define "verdict"}}{{if .InShade}}{{badge "good" "In shade"}}{{else}}{{badge "bad" "Off shade"}}{{end}} {{if .Level}}{{badge "good" "Level"}}{{else}}{{badge "bad" "Unlevel"}}{{end}}{{end}}
+
+{{define "swatch"}}<span class="swatch" style="background:{{.Hex}}" title="{{.}}"></span>{{end}}
+
+{{define "curve"}}
+<div class="curve-scroll"><svg class="program" viewBox="0 0 760 232" role="img" aria-label="Temperature over time, {{num .Minutes}} minutes">
+{{range .Y}}<line class="rule" x1="44" x2="744" y1="{{.P}}" y2="{{.P}}"/><text class="axis" x="31" y="{{.P}}" dy="4" text-anchor="end">{{.Text}}</text>{{end}}
+{{range .X}}<text class="axis" x="{{.P}}" y="212" text-anchor="middle">{{.Text}}</text>{{end}}
+<text class="axis" x="744" y="228" text-anchor="end">minutes</text><text class="axis" x="4" y="12">°C</text>
+<polyline class="heat" points="{{.Line}}"/>
+{{range .Doses}}<line class="drop" x1="{{.P}}" x2="{{.P}}" y1="{{.Q}}" y2="194"/><circle class="dose" cx="{{.P}}" cy="{{.Q}}" r="10"/><text class="dose-text" x="{{.P}}" y="{{.Q}}" dy="4" text-anchor="middle">{{.Text}}</text>{{end}}
+</svg></div>
+{{end}}
+
+{{define "history"}}
+<details class="card"><summary>History</summary>
+<div class="table-wrap plain"><table>
+<thead><tr><th>When</th><th>Who</th><th>Action</th><th>Detail</th></tr></thead>
+<tbody>{{range .}}<tr><td>{{datetime .CreatedAt}}</td><td>{{.Actor}}</td><td>{{.Action}}</td><td>{{.Detail}}</td></tr>
+{{else}}<tr><td colspan="4" class="empty">No history.</td></tr>{{end}}</tbody></table></div></details>
+{{end}}

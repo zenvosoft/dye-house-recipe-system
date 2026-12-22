@@ -1,0 +1,15 @@
+{{define "content"}}
+<h1>Import shades</h1>
+<form method="post" enctype="multipart/form-data" class="card narrow left">
+{{csrf $}}
+{{formerror .D.F}}
+<p>One shade per row, in this order:</p>
+<pre>number,name,customer,substrate,L*,a*,b*,tolerance</pre>
+<p class="hint">Separate with commas, or with semicolons and decimal commas. A first row that starts with "number" is skipped. If one row is wrong, nothing is imported.</p>
+<div class="field"><label for="file">CSV file</label><input id="file" type="file" name="file" accept=".csv,.txt"></div>
+{{textarea .D.F "text" "or paste rows"}}
+{{choose .D.F "formula" "Difference formula" .D.Formulas "required"}}
+{{input .D.F "conditions" "Illuminant, observer, geometry" "text" "required" "maxlength=60"}}
+<button type="submit">Import</button>
+</form>
+{{end}}

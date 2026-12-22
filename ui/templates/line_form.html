@@ -1,0 +1,15 @@
+{{define "content"}}
+<h1>{{if .D.New}}Add recipe line{{else}}Change recipe line{{end}}</h1>
+<form method="post" class="card narrow left">
+{{csrf $}}
+{{formerror .D.F}}
+{{choose .D.F "material_id" "Material" .D.Materials "required"}}
+{{input .D.F "amount" "Amount" "number" "required" "step=any"}}
+{{choose .D.F "unit" "Unit" .D.Units "required"}}
+{{input .D.F "dose" "Dosing stage of the program" "number" "required" "min=1" "max=9"}}
+<h2>Effect of 10 % more dye</h2>
+<p class="hint">Dye the recipe once with 10 % more of this dye and enter the change of the colour. With these values the program can calculate a correction. Leave empty for chemicals.</p>
+<div class="form-grid three">{{input .D.F "dl" "ΔL*" "number" "step=any"}}{{input .D.F "da" "Δa*" "number" "step=any"}}{{input .D.F "db" "Δb*" "number" "step=any"}}</div>
+<div class="actions"><button type="submit">Save line</button><a class="button ghost" href="/recipes/{{.D.Recipe}}">Cancel</a></div>
+</form>
+{{end}}

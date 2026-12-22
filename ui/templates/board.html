@@ -1,0 +1,27 @@
+{{define "content"}}
+<div class="page-head"><h1>Dye house today</h1>{{if can $ "operator"}}<a class="button" href="/batches/new">Plan a dye lot</a>{{end}}</div>
+<div class="stats">
+<div class="stat"><strong>{{.D.Weighing}}</strong><span>To weigh or start</span></div>
+<div class="stat"><strong>{{.D.Running}}</strong><span>In a machine</span></div>
+<div class="stat {{if .D.Measure}}warn{{end}}"><strong>{{.D.Measure}}</strong><span>Waiting for measurement</span></div>
+<div class="stat {{if .D.Decide}}warn{{end}}"><strong>{{.D.Decide}}</strong><span>Waiting for decision</span></div>
+<div class="stat {{if .D.Waiting}}warn{{end}}"><strong>{{.D.Waiting}}</strong><span>Dye or chemical lots without approved strength</span></div>
+</div>
+{{if .D.Low}}<p class="flash error">Usable stock is less than the planned dye lots need: {{range $i, $m := .D.Low}}{{if $i}}, {{end}}<a href="/materials/{{$m.Material.ID}}">{{$m.Material.Label}}</a>{{end}}.</p>{{end}}
+<div class="machines">
+{{range .D.Machines}}<article class="machine">
+<header><strong>{{.Machine.Code}}</strong><span class="hint">{{.Machine.Name}}</span></header>
+{{if .Busy}}<div class="drum" style="background:{{.Shade.Std.Hex}}"></div>
+<p><a href="/batches/{{.Now.ID}}">{{.Now.Code}}</a> {{.Shade.Label}}<br><span class="hint">{{num .Now.Kg}} kg, {{num .Now.Litres}} L, started {{ago .Now.StartedAt}}</span></p>
+<progress max="100" value="{{num .Percent}}">{{pct .Percent}}</progress>
+<p class="hint">{{if ge .Percent 100.0}}Program time is over{{else}}{{pct .Percent}} of the program time{{end}}</p>
+{{else}}<div class="drum idle"></div><p>Free<br><span class="hint">{{num .Machine.KgMin}} to {{num .Machine.KgMax}} kg</span></p>
+{{if .Dirty}}<p>{{badge "warn" "Dyed dark"}} <span class="hint">Lot {{.Dark.Code}}. Clean it before a light shade.</span></p>{{end}}{{end}}
+</article>{{else}}<p class="card empty">No machines yet.{{if can $ "supervisor"}} <a href="/machines/new">Add a machine</a>{{end}}</p>{{end}}
+</div>
+<h2>Open dye lots</h2>
+<div class="table-wrap"><table><thead><tr><th>Dye lot</th><th>Shade</th><th>Machine</th><th class="num">kg</th><th>State</th><th>Next</th></tr></thead>
+<tbody>{{range .D.Open}}<tr><td><a href="/batches/{{.Batch.ID}}">{{.Batch.Code}}</a>{{if .Batch.Round}} <span class="hint">correction {{.Batch.Round}}</span>{{end}}</td><td>{{template "swatch" .Shade.Std}} {{.Shade.Label}}</td><td>{{.Machine.Code}}</td><td class="num">{{num .Batch.Kg}}</td><td>{{template "lotstate" .Batch}}</td>
+<td>{{if eq .Batch.State "weighing"}}{{if lt .Done .Items}}Weigh, {{.Done}} of {{.Items}} done{{else}}Start dyeing{{end}}{{else if eq .Batch.State "dyeing"}}End of program{{else if eq .Batch.State "measuring"}}Measure the colour{{else if .Has}}{{if .M.Pass}}Release{{else}}ΔE {{printf "%.2f" .M.DE}}, {{.M.Words}}{{end}}{{end}}</td></tr>
+{{else}}<tr><td colspan="6" class="empty">No open dye lots.</td></tr>{{end}}</tbody></table></div>
+{{end}}

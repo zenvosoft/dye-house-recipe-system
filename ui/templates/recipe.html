@@ -1,0 +1,21 @@
+{{define "content"}}
+{{$r := .D.Recipe}}{{$s := .D.Shade}}{{$edit := and (eq $r.State "draft") (can $ "supervisor")}}
+<div class="page-head"><h1>{{$s.Number}} version {{$r.No}} {{template "recipestate" $r}}</h1>{{if $edit}}<div class="actions"><a class="button{{if .D.Lines}} ghost{{end}}" href="/recipes/{{$r.ID}}/line">Add line</a><form method="post" action="/recipes/{{$r.ID}}/approve">{{csrf $}}<button type="submit">Approve</button></form></div>{{end}}</div>
+<section class="card lot-head"><div class="tile" style="background:{{$s.Std.Hex}}"></div><dl class="facts">
+<dt>Shade</dt><dd><a href="/shades/{{$s.ID}}">{{$s.Label}}</a> on {{$s.Substrate}}</dd>
+<dt>Program</dt><dd><a href="/programs/{{.D.Program.ID}}">{{.D.Program.Label}}</a>, {{num .D.Program.Minutes}} min</dd>
+<dt>Liquor</dt><dd>1:{{num $r.Ratio}}</dd><dt>Reason</dt><dd>{{$r.Reason}} <span class="hint">{{$r.CreatedBy}}</span></dd>
+{{if $r.ApprovedBy}}<dt>Approved</dt><dd>{{datetime $r.ApprovedAt}} by {{$r.ApprovedBy}}</dd>{{end}}
+<dt>Dye lots</dt><dd>{{.D.Lots}}</dd></dl></section>
+<div class="table-wrap"><table><thead><tr><th>Stage</th><th>Material</th><th class="num">Amount</th><th>Unit</th><th>Effect of +10 %</th><th class="num">Cost per kg</th>{{if $edit}}<th></th>{{end}}</tr></thead>
+<tbody>{{range .D.Lines}}<tr><td>{{.Line.Dose}}</td><td><a href="/materials/{{.Material.ID}}">{{.Material.Label}}</a></td><td class="num">{{.Line.AmountText}}</td><td>{{.Line.UnitText}}</td><td>{{if .Material.IsDye}}{{with .Line.Effect}}{{if or .DL .DA .DB}}ΔL* {{printf "%+.2f" .DL}}, Δa* {{printf "%+.2f" .DA}}, Δb* {{printf "%+.2f" .DB}}{{else}}<span class="hint">Not entered</span>{{end}}{{end}}{{end}}</td><td class="num">{{printf "%.3f" .Cost}}</td>
+{{if $edit}}<td><div class="actions"><a href="/lines/{{.Line.ID}}/edit">Change</a><form method="post" action="/lines/{{.Line.ID}}/delete" data-confirm="Remove this line?">{{csrf $}}<button class="ghost small" type="submit">Remove</button></form></div></td>{{end}}</tr>
+{{else}}<tr><td colspan="7" class="empty">No lines yet.</td></tr>{{end}}</tbody>
+{{if .D.Lines}}<tfoot><tr><td></td><td>All dyes</td><td class="num">{{.D.DepthText}}</td><td>% owf</td><td></td><td class="num">{{printf "%.3f" .D.Cost}}</td>{{if $edit}}<td></td>{{end}}</tr></tfoot>{{end}}</table></div>
+<h2>Laboratory dips</h2>
+<div class="table-wrap"><table><thead><tr><th>When</th><th>Colour</th><th class="num">ΔE</th><th>Direction</th><th>Result</th><th>Note</th><th>By</th></tr></thead><tbody>{{range .D.Dips}}<tr><td>{{datetime .CreatedAt}}</td><td>{{template "swatch" .Colour}} <span class="lab">{{.Colour}}</span></td><td class="num">{{printf "%.2f" .DE}}</td><td>{{.Words}}</td><td>{{if .Pass}}{{badge "good" "Within tolerance"}}{{else if .Old}}{{badge "muted" "Recipe changed since"}}{{else}}{{badge "bad" "Outside tolerance"}}{{end}}</td><td>{{.Note}}</td><td>{{.By}}</td></tr>{{else}}<tr><td colspan="7" class="empty">No dips yet. The last dip must be within tolerance before approval.</td></tr>{{end}}</tbody></table></div>
+{{if and (eq $r.State "draft") (can $ "operator") .D.Lines}}<form method="post" action="/recipes/{{$r.ID}}/dip" class="card inline">{{csrf $}}
+<div class="field"><label for="dl">L*</label><input id="dl" name="l" type="number" step="any" required></div><div class="field"><label for="da">a*</label><input id="da" name="a" type="number" step="any" required></div><div class="field"><label for="db">b*</label><input id="db" name="b" type="number" step="any" required></div><div class="field"><label for="dn">Note</label><input id="dn" name="note" maxlength="200"></div><button type="submit">Save dip</button></form>{{end}}
+{{if and (or (eq $r.State "draft") (eq $r.State "approved")) (can $ "supervisor")}}<details class="card"><summary>Withdraw this version</summary><form method="post" action="/recipes/{{$r.ID}}/withdraw" data-confirm="Withdraw this version?">{{csrf $}}<div class="field"><label for="wr">Reason</label><input id="wr" name="reason" maxlength="200" required></div><button class="danger" type="submit">Withdraw</button></form></details>{{end}}
+{{template "history" .D.History}}
+{{end}}

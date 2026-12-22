@@ -1,0 +1,19 @@
+{{define "content"}}
+{{$b := .D.Batch}}{{$v := .D}}
+<h1>Correct {{$b.Code}}</h1>
+{{if $v.HasLast}}<p>{{$v.Shade.FormulaText}} {{printf "%.2f" $v.Last.DE}}, {{$v.Last.Words}}. Spread between places {{printf "%.2f" $v.Last.Spread}}.</p>{{end}}
+{{if ne $b.State "deciding"}}<p class="flash">This dye lot is not waiting for a decision.</p>{{else}}
+{{if not $v.CanSay}}<p class="flash">No addition can be calculated, because not every dye of the recipe has its effect entered. Enter the amounts from your own experience or a laboratory trial.</p>
+{{else if not $v.Advice.Possible}}<p class="flash">More dye does not bring the lot closer to the standard: it is already too deep in the missing direction.</p>
+{{else}}<p>The amounts below are calculated. Expected afterwards: {{$v.Advice.Expected}}, {{$v.Shade.FormulaText}} {{printf "%.2f" $v.Advice.DE}}.</p>{{if $v.Advice.Large}}<p class="flash error">An addition is above 30 % of the recipe. The calculation is not reliable there. Try it in the laboratory first.</p>{{end}}{{end}}
+<form method="post" class="card">
+{{csrf $}}
+{{formerror $v.F}}
+<div class="table-wrap plain"><table class="entry"><thead><tr><th>Dye</th><th class="num">Recipe, % owf</th><th class="num">Calculated</th><th>Add, % owf</th></tr></thead>
+<tbody>{{range $v.Rows}}{{$name := print "add_" .Material.ID}}<tr><td>{{.Material.Label}}</td><td class="num">{{.RecipeText}}</td><td class="num">{{if $v.CanSay}}{{.AddText}}{{else}}–{{end}}</td><td><input type="number" step="any" min="0" name="{{$name}}" value="{{$v.F.Get $name}}" aria-label="Addition of {{.Material.Code}}"></td></tr>{{end}}</tbody></table></div>
+<div class="form-grid">{{choose $v.F "extra_id" "Other material" $v.Extra}}{{input $v.F "extra" "Amount, in its unit" "number" "step=any" "min=0"}}</div>
+<p class="hint">Additions go into the bulk bath, so the machine factor is already included and is not applied again. For an unlevel lot a leveller and a longer run can help more than dye.</p>
+<div class="actions"><button type="submit">Order correction</button><a class="button ghost" href="/batches/{{$b.ID}}">Cancel</a></div></form>
+{{end}}
+<details class="card"><summary>How the addition is calculated</summary><p>The recipe holds, for each dye, how L*, a* and b* move when the dye is raised by 10 %. The program searches the additions of up to three dyes that make the remaining distance to the standard smallest (least squares), without negative amounts, because dye cannot be taken out. It assumes a straight line, which is acceptable for small steps. The result is a proposal, not a promise.</p></details>
+{{end}}

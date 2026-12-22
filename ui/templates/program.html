@@ -1,0 +1,7 @@
+{{define "content"}}
+{{$p := .D.P}}
+<div class="page-head"><h1>{{$p.Label}}</h1>{{if can $ "supervisor"}}<a class="button ghost" href="/programs/{{$p.ID}}/edit">Edit</a>{{end}}</div>
+<section class="card"><p>{{num .D.Curve.Minutes}} minutes, from {{num $p.StartT}} °C. Numbers in circles are dosing stages.</p>{{template "curve" .D.Curve}}</section>
+<div class="table-wrap"><table><thead><tr><th>Step</th><th>Add stage</th><th class="num">°C per min</th><th class="num">To °C</th><th class="num">Hold, min</th></tr></thead><tbody>{{range $p.Steps}}<tr><td>{{.Name}}</td><td>{{if .Dose}}{{.Dose}}{{end}}</td><td class="num">{{if .Rate}}{{num .Rate}}{{else}}at once{{end}}</td><td class="num">{{num .Temp}}</td><td class="num">{{num .Hold}}</td></tr>{{end}}</tbody></table></div>
+<p class="hint">Minutes = temperature change / °C per minute + holding time. This program shows the curve and does not control the machine.</p>
+{{end}}

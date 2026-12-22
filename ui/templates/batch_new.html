@@ -1,0 +1,17 @@
+{{define "content"}}
+<h1>Plan a dye lot</h1>
+{{if not .D.Shades}}<p class="flash">No shade has an approved recipe yet. A colour lead approves one under <a href="/shades">Shades and recipes</a>.</p>{{end}}
+<form method="post" class="card narrow left">
+{{csrf $}}
+{{formerror .D.F}}
+{{input .D.F "code" "Dye lot number" "text" "required" "maxlength=40"}}
+{{choose .D.F "shade_id" "Shade" .D.Shades "required"}}
+{{choose .D.F "machine_id" "Machine" .D.Machines "required"}}
+{{input .D.F "kg" "Dry weight of the fabric, kg" "number" "required" "step=any"}}
+{{input .D.F "ratio" "Liquor, litres per kg" "number" "step=any"}}
+<p class="hint">Leave the liquor empty to use the ratio of the recipe.</p>
+{{input .D.F "order" "Customer order" "text" "maxlength=60"}}
+{{input .D.F "rolls" "Rolls or bobbins" "text" "maxlength=200"}}
+<button type="submit">Plan dye lot</button>
+</form>
+{{end}}

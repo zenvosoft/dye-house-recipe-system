@@ -1,0 +1,14 @@
+{{define "content"}}
+<h1>{{if .D.New}}Add machine{{else}}Edit machine{{end}}</h1>
+<form method="post" class="card narrow left">
+{{csrf $}}
+{{formerror .D.F}}
+{{input .D.F "code" "Code" "text" "required" "maxlength=20"}}
+{{input .D.F "name" "Name" "text" "maxlength=60"}}
+<div class="form-grid">{{input .D.F "kg_min" "Smallest load, kg" "number" "required" "step=any"}}{{input .D.F "kg_max" "Largest load, kg" "number" "required" "step=any"}}
+{{input .D.F "l_min" "Smallest liquor, L" "number" "required" "step=any"}}{{input .D.F "l_max" "Largest liquor, L" "number" "required" "step=any"}}</div>
+{{input .D.F "factor" "Dye amount against the laboratory, %" "number" "required" "step=any"}}
+{{if not .D.New}}{{checkbox .D.F "active" "In use"}}{{end}}
+<div class="actions"><button type="submit">Save machine</button><a class="button ghost" href="/machines">Cancel</a></div>
+</form>
+{{end}}

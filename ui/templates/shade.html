@@ -1,0 +1,25 @@
+{{define "content"}}
+{{$s := .D.Shade}}{{$r := .D.Repeat}}
+<div class="page-head"><h1>{{$s.Label}}{{if not $s.Active}} {{badge "muted" "Not in use"}}{{end}}</h1><div class="actions">{{if can $ "supervisor"}}<a class="button" href="/shades/{{$s.ID}}/recipe">Add recipe version</a><a class="button ghost" href="/shades/{{$s.ID}}/edit">Edit</a>{{end}}{{if can $ "operator"}}<a class="button ghost" href="/batches/new?shade={{$s.ID}}">Plan a dye lot</a>{{end}}</div></div>
+<section class="card lot-head"><div class="tile" style="background:{{$s.Std.Hex}}"></div><dl class="facts">
+<dt>Substrate</dt><dd>{{$s.Substrate}}</dd>{{if $s.Customer}}<dt>Customer</dt><dd>{{$s.Customer}}</dd>{{end}}
+<dt>Standard</dt><dd>{{$s.Std}} ({{$s.Conditions}})</dd><dt>Tolerance</dt><dd>{{$s.FormulaText}} at most {{num $s.Tolerance}}</dd>
+{{if $s.Notes}}<dt>Notes</dt><dd class="notes">{{$s.Notes}}</dd>{{end}}</dl></section>
+<h2>Recipe versions</h2>
+<div class="table-wrap"><table><thead><tr><th>Version</th><th>Reason</th><th>State</th><th>Approved</th></tr></thead><tbody>{{range .D.Recipes}}<tr><td><a href="/recipes/{{.ID}}">Version {{.No}}</a></td><td>{{.Reason}}</td><td>{{template "recipestate" .}}</td><td>{{if .ApprovedBy}}{{datetime .ApprovedAt}} by {{.ApprovedBy}}{{end}}</td></tr>{{else}}<tr><td colspan="4" class="empty">No recipe yet.</td></tr>{{end}}</tbody></table></div>
+{{if .D.Lots}}
+<div class="repeat">
+<section class="card"><h2>Repeatability</h2>
+{{if $r.N}}<dl class="facts"><dt>Released lots</dt><dd>{{$r.N}}</dd><dt>Scatter</dt><dd>{{printf "%.2f" $r.MCDM}}</dd><dt>Offset</dt><dd>{{printf "%.2f" $r.Bias}}, {{$r.BiasTxt}}</dd><dt>Largest lot to lot</dt><dd>{{printf "%.2f" $r.Range}}</dd></dl>
+<p class="hint">Scatter = mean {{$s.FormulaText}} of the lots from their own mean colour (MCDM). Offset = {{$s.FormulaText}} of that mean from the standard. A large offset with small scatter means that the recipe should change. Large scatter means that weighing, material lots or the process change.</p>{{else}}<p>No released lots yet.</p>{{end}}</section>
+<section class="card"><h2>Lots around the standard</h2>
+<svg class="plot" viewBox="0 0 260 260" role="img" aria-label="Difference of each dye lot from the standard in a* and b*">
+<circle class="rule" cx="130" cy="130" r="55"/><circle class="rule" cx="130" cy="130" r="110"/><line class="rule" x1="10" x2="250" y1="130" y2="130"/><line class="rule" x1="130" x2="130" y1="10" y2="250"/>
+<text class="axis" x="250" y="146" text-anchor="end">redder</text><text class="axis" x="10" y="146">greener</text><text class="axis" x="136" y="18">yellower</text><text class="axis" x="136" y="254">bluer</text>
+{{range .D.Dots}}<circle class="dot{{if .Last}} last{{end}}" cx="{{.X}}" cy="{{.Y}}" r="5"><title>{{.Tip}}</title></circle>{{end}}</svg>
+<p class="hint">Outer circle: {{.D.Zoom}} units of a* and b*. Filled: the latest lot. Lightness is not in this picture; hold the pointer on a dot to read it.</p></section></div>
+<h2>Dye lots</h2>
+<div class="table-wrap"><table><thead><tr><th>Dye lot</th><th>Machine</th><th class="num">Corrections</th><th class="num">ΔE</th><th class="num">ΔL*</th><th class="num">Δa*</th><th class="num">Δb*</th><th>State</th></tr></thead>
+<tbody>{{range .D.Lots}}<tr><td><a href="/batches/{{.Batch.ID}}">{{.Batch.Code}}</a></td><td>{{.Machine.Code}}</td><td class="num">{{.Batch.Round}}</td>{{if .Has}}<td class="num">{{printf "%.2f" .M.DE}}</td><td class="num">{{printf "%+.2f" .Diff.DL}}</td><td class="num">{{printf "%+.2f" .Diff.DA}}</td><td class="num">{{printf "%+.2f" .Diff.DB}}</td>{{else}}<td colspan="4" class="hint">Not measured</td>{{end}}<td>{{template "lotstate" .Batch}}</td></tr>{{end}}</tbody></table></div>{{end}}
+{{template "history" .D.History}}
+{{end}}

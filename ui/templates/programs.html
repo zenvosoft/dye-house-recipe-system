@@ -1,0 +1,4 @@
+{{define "content"}}
+<div class="page-head"><h1>Dyeing programs</h1>{{if can $ "supervisor"}}<a class="button" href="/programs/new">Add program</a>{{end}}</div>
+<div class="table-wrap"><table><thead><tr><th>Code</th><th>Name</th><th class="num">Steps</th><th class="num">Minutes</th><th>State</th></tr></thead><tbody>{{range .D}}<tr><td><a href="/programs/{{.ID}}">{{.Code}}</a></td><td>{{.Name}}</td><td class="num">{{len .Steps}}</td><td class="num">{{num .Minutes}}</td><td>{{if .Active}}{{badge "good" "In use"}}{{else}}{{badge "muted" "Not in use"}}{{end}}</td></tr>{{else}}<tr><td colspan="5" class="empty">No programs yet.</td></tr>{{end}}</tbody></table></div>
+{{end}}

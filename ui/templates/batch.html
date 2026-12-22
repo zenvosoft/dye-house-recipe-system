@@ -1,0 +1,62 @@
+{{define "content"}}
+{{$b := .D.Batch}}{{$v := .D}}{{$sh := .D.Shade}}
+<div class="page-head"><h1>{{$b.Code}} {{template "lotstate" $b}}</h1><div class="actions">
+{{if can $ "operator"}}
+{{if eq $b.State "weighing"}}{{if $v.ToWeigh}}<a class="button" href="/batches/{{$b.ID}}/weigh">Weigh</a>{{else}}<form method="post" action="/batches/{{$b.ID}}/start">{{csrf $}}<button type="submit">Start dyeing</button></form><a class="button ghost" href="/batches/{{$b.ID}}/weigh">Weighings</a>{{end}}{{if eq $b.Round 0}}<a class="button ghost" href="/batches/{{$b.ID}}/edit">Change plan</a>{{end}}{{end}}
+{{if eq $b.State "dyeing"}}<form method="post" action="/batches/{{$b.ID}}/end">{{csrf $}}<button type="submit">End dyeing</button></form>{{end}}
+{{if eq $b.State "measuring"}}<a class="button" href="/batches/{{$b.ID}}/measure">Measure colour</a>{{end}}
+{{if eq $b.State "deciding"}}<a class="button ghost" href="/batches/{{$b.ID}}/measure">Measure again</a>{{end}}
+{{end}}
+<a class="button ghost" href="/batches/{{$b.ID}}/card">Dye ticket</a></div></div>
+
+<section class="card lot-head"><div class="tile" style="background:{{$sh.Std.Hex}}"></div>
+<dl class="facts">
+<dt>Shade</dt><dd><a href="/shades/{{$sh.ID}}">{{$sh.Label}}</a> on {{$sh.Substrate}}{{if $sh.Customer}}, {{$sh.Customer}}{{end}}</dd>
+<dt>Recipe</dt><dd><a href="/recipes/{{$v.Recipe.ID}}">Version {{$v.Recipe.No}}</a>, program <a href="/programs/{{$v.Program.ID}}">{{$v.Program.Code}}</a>{{if eq $v.Recipe.State "withdrawn"}} {{badge "bad" "Withdrawn since"}}{{end}}</dd>
+<dt>Load</dt><dd>{{num $b.Kg}} kg in {{num $b.Litres}} L (1:{{num $b.Ratio}}) on {{$v.Machine.Label}}</dd>
+{{if $b.Order}}<dt>Order</dt><dd>{{$b.Order}}</dd>{{end}}{{if $b.Rolls}}<dt>Rolls</dt><dd>{{$b.Rolls}}</dd>{{end}}
+{{if not $b.StartedAt.IsZero}}<dt>Dyed</dt><dd>{{datetime $b.StartedAt}} to {{if $b.EndedAt.IsZero}}now{{else}}{{datetime $b.EndedAt}}{{end}} by {{$b.StartedBy}}{{if $b.Round}}, correction {{$b.Round}}{{end}}</dd>{{end}}
+{{if $b.DecidedBy}}<dt>{{$b.StateText}}</dt><dd>{{datetime $b.DecidedAt}} by {{$b.DecidedBy}}{{if $b.Decision}}: {{$b.Decision}}{{end}}</dd>{{end}}
+</dl></section>
+
+{{if $v.HasLast}}
+<h2>Colour against the standard</h2>
+<div class="stats">
+<div class="stat {{if $v.Last.InShade}}good{{else}}bad{{end}}"><strong>{{printf "%.2f" $v.Last.DE}}</strong><span>{{$sh.FormulaText}}, at most {{num $sh.Tolerance}}</span></div>
+<div class="stat"><strong class="say">{{$v.Last.Words}}</strong><span>ΔL* {{printf "%+.2f" $v.Diff.DL}}, Δa* {{printf "%+.2f" $v.Diff.DA}}, Δb* {{printf "%+.2f" $v.Diff.DB}}</span></div>
+<div class="stat {{if $v.Last.Level}}good{{else}}bad{{end}}"><strong>{{printf "%.2f" $v.Last.Spread}}</strong><span>Largest difference between {{len $v.Last.Places}} places</span></div>
+{{if $v.HasPDE}}<div class="stat"><strong>{{printf "%.2f" $v.PrevDE}}</strong><span>Difference to lot <a href="/batches/{{$v.Prev.ID}}">{{$v.Prev.Code}}</a>, the last released</span></div>{{end}}
+</div>{{end}}
+
+{{if and (eq $b.State "deciding") (can $ "operator")}}
+<section class="card decide"><h2>Decision</h2>
+{{if and $v.Last.Pass}}<form method="post" action="/batches/{{$b.ID}}/release">{{csrf $}}<p>Shade and levelness are in tolerance.</p><button type="submit">Release dye lot</button></form>
+{{else if not (can $ "supervisor")}}<p>The lot is out of tolerance. A colour lead decides.</p>{{end}}
+{{if can $ "supervisor"}}
+{{if not $v.Last.InShade}}<p>{{if not $v.CanSay}}No addition can be calculated: enter the effect of each dye in the recipe.{{else if $v.Advice.Possible}}Addition for the shade:{{range $v.Rows}}{{if .Add}} <strong>{{.Material.Code}} {{.AddText}} % owf</strong> ({{printf "%+.1f" .Relative}} % of the recipe){{end}}{{end}}. Expected {{$sh.FormulaText}} {{printf "%.2f" $v.Advice.DE}}.{{else}}More dye does not bring this lot closer to the standard. Think about stripping, a darker shade or a release with the agreement of the customer.{{end}}</p>{{end}}
+<div class="actions"><a class="button{{if $v.Last.Pass}} ghost{{end}}" href="/batches/{{$b.ID}}/correct">Order a correction</a></div>
+<div class="grid two">
+{{if not $v.Last.Pass}}<form method="post" action="/batches/{{$b.ID}}/release">{{csrf $}}<div class="field"><label for="why">Reason to release out of tolerance</label><input id="why" name="reason" maxlength="400" required></div><button class="ghost" type="submit">Release out of tolerance</button></form>{{end}}
+<form method="post" action="/batches/{{$b.ID}}/reject" data-confirm="Reject this dye lot? This cannot be undone.">{{csrf $}}<div class="field"><label for="rej">Reason and what happens with the fabric</label><input id="rej" name="reason" maxlength="400" required></div><button class="danger" type="submit">Reject dye lot</button></form>
+</div>{{end}}</section>{{end}}
+
+{{if and (eq $b.State "released") (gt $b.Round 0) (can $ "supervisor")}}<form method="post" action="/batches/{{$b.ID}}/recipe" class="card">{{csrf $}}<p>This lot needed {{$b.Round}} correction(s). If the reason will return, put the added dye into the recipe.</p><button type="submit">Make a new recipe version from this lot</button></form>{{end}}
+
+{{if $v.HasPrev}}<section class="card"><h2>Changed since lot <a href="/batches/{{$v.Prev.ID}}">{{$v.Prev.Code}}</a></h2>
+{{if $v.Changes}}<div class="table-wrap plain"><table><thead><tr><th>What</th><th>Then</th><th>Now</th></tr></thead><tbody>{{range $v.Changes}}<tr><td>{{.What}}</td><td>{{.Then}}</td><td>{{.Now}}</td></tr>{{end}}</tbody></table></div>
+{{else}}<p>Nothing: same recipe version, machine, liquor ratio and material lots.</p>{{end}}</section>{{end}}
+
+<h2>Dyes and chemicals</h2>
+<div class="table-wrap"><table><thead><tr><th>Material</th><th class="num">Recipe</th><th>Stage</th><th class="num">At 100 %</th><th>Lot</th><th class="num">Wanted</th><th class="num">Weighed</th><th>By</th></tr></thead>
+<tbody>{{range $v.Items}}<tr><td>{{if .Item.Round}}<span class="hint">Correction {{.Item.Round}}</span> {{end}}<a href="/materials/{{.Material.ID}}">{{.Material.Label}}</a></td><td class="num">{{.Item.AmountText}} {{.Item.UnitText}}</td><td>{{.Item.Dose}}</td><td class="num">{{.Item.BaseText}}</td>
+{{if .Item.Done}}<td>{{.Lot.Lot}} <span class="hint">{{num .Item.Strength}} %</span></td><td class="num">{{.Item.WantText}}</td><td class="num">{{.Item.ActualText}}</td><td>{{.Item.By}}</td>{{else}}<td colspan="4" class="hint">Not weighed</td>{{end}}</tr>{{end}}</tbody></table></div>
+<p>Material cost {{num $v.Cost}}, {{num $v.CostPerKg}} per kg of fabric.</p>
+
+{{if $v.Measures}}<h2>Measurements</h2>
+<div class="table-wrap"><table><thead><tr><th>When</th><th>Round</th><th>Mean</th><th class="num">ΔE</th><th class="num">Spread</th><th>Result</th><th>By</th></tr></thead>
+<tbody>{{range $v.Measures}}<tr><td>{{datetime .CreatedAt}}</td><td>{{if .Round}}Correction {{.Round}}{{else}}First dyeing{{end}}</td><td>{{template "swatch" .Mean}} <span class="lab">{{.Mean}}</span></td><td class="num">{{printf "%.2f" .DE}}</td><td class="num">{{printf "%.2f" .Spread}}</td><td>{{template "verdict" .}}</td><td>{{.By}}</td></tr>{{end}}</tbody></table></div>{{end}}
+
+{{if and (eq $b.State "weighing") (eq $b.Round 0) (can $ "operator")}}<details class="card"><summary>Cancel this dye lot</summary>
+<form method="post" action="/batches/{{$b.ID}}/cancel" data-confirm="Cancel this dye lot?">{{csrf $}}<p class="hint">Undo weighings first if the material can go back into stock.</p><div class="field"><label for="can">Reason</label><input id="can" name="reason" maxlength="400" required></div><button class="danger" type="submit">Cancel dye lot</button></form></details>{{end}}
+{{template "history" $v.History}}
+{{end}}

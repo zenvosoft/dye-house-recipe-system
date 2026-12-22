@@ -1,0 +1,14 @@
+{{define "content"}}
+{{$b := .D.Batch}}
+<h1>Measure {{$b.Code}}</h1>
+<p>{{template "swatch" .D.Shade.Std}} Standard {{.D.Shade.Label}}: {{.D.Shade.Std}}. Measure with <strong>{{.D.Shade.Conditions}}</strong>, the same as the standard.</p>
+<form method="post" class="card">
+{{csrf $}}
+{{formerror .D.F}}
+<div class="table-wrap plain"><table class="entry"><thead><tr><th>Place</th><th>L*</th><th>a*</th><th>b*</th></tr></thead>
+<tbody>{{range .D.Places}}<tr><td>{{.N}}{{if le .N $.D.Least}}{{else}} <span class="hint">optional</span>{{end}}{{if .Problem}}<br><span class="field-error">{{.Problem}}</span>{{end}}</td>
+<td><input type="number" step="any" name="l_{{.N}}" value="{{.L}}" aria-label="L* of place {{.N}}"></td><td><input type="number" step="any" name="a_{{.N}}" value="{{.A}}" aria-label="a* of place {{.N}}"></td><td><input type="number" step="any" name="b_{{.N}}" value="{{.B}}" aria-label="b* of place {{.N}}"></td></tr>{{end}}</tbody></table></div>
+<p class="hint">Take the places from the left, middle and right, and from the start and end of the lot. Fabric must be dry, conditioned and cool. The mean is compared with the standard; the largest difference between two places shows if the dyeing is level.</p>
+<div class="actions"><button type="submit">Save measurement</button><a class="button ghost" href="/batches/{{$b.ID}}">Cancel</a></div>
+</form>
+{{end}}

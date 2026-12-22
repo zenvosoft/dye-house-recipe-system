@@ -1,0 +1,20 @@
+{{define "content"}}
+<h1>{{if .D.New}}Add shade{{else}}Edit shade{{end}}</h1>
+<form method="post">
+{{csrf $}}
+{{formerror .D.F}}
+<section class="card"><div class="form-grid">
+{{input .D.F "number" "Shade number" "text" "required" "maxlength=40"}}
+{{input .D.F "name" "Name" "text" "required" "maxlength=80"}}
+{{input .D.F "customer" "Customer" "text" "maxlength=80"}}
+{{input .D.F "substrate" "Substrate" "text" "required" "maxlength=80" "placeholder=Cotton jersey, bleached"}}</div></section>
+<section class="card"><h2>Standard</h2><div class="form-grid">
+{{input .D.F "l" "L*" "number" "required" "step=any"}}{{input .D.F "a" "a*" "number" "required" "step=any"}}{{input .D.F "b" "b*" "number" "required" "step=any"}}
+{{input .D.F "conditions" "Illuminant, observer, geometry" "text" "required" "maxlength=60"}}
+{{choose .D.F "formula" "Difference formula" .D.Formulas "required"}}
+{{input .D.F "tolerance" "Tolerance" "number" "required" "step=any"}}</div>
+<p class="hint">Agree formula, tolerance and measuring conditions with the customer. Values from another instrument or another light cannot be compared.</p></section>
+<section class="card">{{textarea .D.F "notes" "Notes" "maxlength=1000"}}{{if not .D.New}}{{checkbox .D.F "active" "In use"}}{{end}}</section>
+<div class="actions"><button type="submit">Save shade</button><a class="button ghost" href="/shades">Cancel</a></div>
+</form>
+{{end}}

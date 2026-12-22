@@ -1,0 +1,18 @@
+{{define "content"}}
+<div class="page-head"><h1>Reports</h1>{{if .D.F.OK}}<div class="actions"><a class="button ghost" href="/reports/lots.csv?{{.D.Query}}">Export dye lots</a><a class="button ghost" href="/reports/usage.csv?{{.D.Query}}">Export materials</a></div>{{end}}</div>
+<form method="get" class="filters">{{input .D.F "from" "Decided from" "date" "required"}}{{input .D.F "to" "To (included)" "date" "required"}}<button type="submit">Show</button></form>
+{{if .D.F.OK}}{{$r := .D.R}}
+<div class="stats">
+<div class="stat"><strong>{{if $r.Decided}}{{pct $r.RightRate}}{{else}}–{{end}}</strong><span>Right first time, {{$r.Right}} of {{$r.Decided}} lots</span></div>
+<div class="stat"><strong>{{$r.Adds}}</strong><span>Corrections, material cost {{num $r.AddCost}}</span></div>
+<div class="stat {{if $r.Accepted}}warn{{end}}"><strong>{{$r.Accepted}}</strong><span>Released out of tolerance</span></div>
+<div class="stat {{if $r.Rejected}}bad{{end}}"><strong>{{$r.Rejected}}</strong><span>Rejected</span></div>
+<div class="stat"><strong>{{num $r.Kg}} kg</strong><span>Dyed fabric, {{num $r.Water}} L dye liquor</span></div>
+<div class="stat"><strong>{{num $r.CostPerKg}}</strong><span>Material cost per kg of fabric</span></div>
+</div>
+<p class="hint">Right first time = lots released in tolerance without a correction / lots released or rejected × 100. Rinsing water is not in the liquor volume.</p>
+<h2>Shades</h2>
+<div class="table-wrap"><table><thead><tr><th>Shade</th><th class="num">Lots</th><th class="num">Right first time</th><th class="num">Mean ΔE</th><th class="num">Scatter</th><th class="num">Offset</th><th>Mean of the lots is</th></tr></thead><tbody>{{range $r.Shades}}<tr><td>{{template "swatch" .Shade.Std}} <a href="/shades/{{.Shade.ID}}">{{.Shade.Label}}</a></td><td class="num">{{.Lots}}</td><td class="num">{{pct .RightRate}}</td><td class="num">{{printf "%.2f" .Mean}}</td><td class="num">{{if .Repeat.N}}{{printf "%.2f" .Repeat.MCDM}}{{end}}</td><td class="num">{{if .Repeat.N}}{{printf "%.2f" .Repeat.Bias}}{{end}}</td><td>{{.Repeat.BiasTxt}}</td></tr>{{else}}<tr><td colspan="7" class="empty">No dye lots were decided in this period.</td></tr>{{end}}</tbody></table></div>
+<h2>Dyes and chemicals</h2>
+<div class="table-wrap"><table><thead><tr><th>Material</th><th class="num">kg</th><th class="num">For corrections, kg</th><th class="num">Cost</th></tr></thead><tbody>{{range $r.Usage}}<tr><td><a href="/materials/{{.Material.ID}}">{{.Material.Label}}</a></td><td class="num">{{printf "%.3f" .Kg}}</td><td class="num">{{printf "%.3f" .AddKg}}</td><td class="num">{{printf "%.2f" .Cost}}</td></tr>{{else}}<tr><td colspan="4" class="empty">No consumption.</td></tr>{{end}}</tbody></table></div>{{end}}
+{{end}}

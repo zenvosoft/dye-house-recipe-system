@@ -1,0 +1,14 @@
+{{define "content"}}
+{{$b := .D.Batch}}{{$v := .D}}
+<div class="page-head"><h1>Dye ticket {{$b.Code}}</h1><button type="button" class="ghost" data-print>Print</button></div>
+<dl class="facts card">
+<dt>Shade</dt><dd>{{template "swatch" $v.Shade.Std}} {{$v.Shade.Label}} on {{$v.Shade.Substrate}}</dd>
+<dt>Customer, order</dt><dd>{{$v.Shade.Customer}} {{$b.Order}}</dd>
+<dt>Machine</dt><dd>{{$v.Machine.Label}}</dd><dt>Load</dt><dd>{{num $b.Kg}} kg, liquor {{num $b.Litres}} L (1:{{num $b.Ratio}})</dd>
+{{if $b.Rolls}}<dt>Rolls</dt><dd>{{$b.Rolls}}</dd>{{end}}
+<dt>Recipe</dt><dd>Version {{$v.Recipe.No}}, approved by {{$v.Recipe.ApprovedBy}}{{if $b.Round}}. This ticket includes {{$b.Round}} correction(s){{end}}</dd></dl>
+<div class="table-wrap"><table><thead><tr><th>Stage</th><th>Material</th><th class="num">Recipe</th><th class="num">At 100 %</th><th>Lot</th><th class="num">Weighed</th></tr></thead>
+<tbody>{{range $v.Items}}<tr><td>{{.Item.Dose}}{{if .Item.Round}}, correction {{.Item.Round}}{{end}}</td><td>{{.Material.Label}}</td><td class="num">{{.Item.AmountText}} {{.Item.UnitText}}</td><td class="num">{{.Item.BaseText}}</td><td>{{.Lot.Lot}}</td><td class="num">{{if .Item.Done}}{{.Item.ActualText}}{{end}}</td></tr>{{end}}</tbody></table></div>
+<section class="card"><h2>{{$v.Program.Label}}, {{num $v.Curve.Minutes}} min</h2>{{template "curve" $v.Curve}}
+<ol>{{range $v.Program.Steps}}<li>{{if .Dose}}Add stage {{.Dose}}. {{end}}{{.Name}}: {{if .Rate}}{{num .Rate}} °C/min to {{end}}{{num .Temp}} °C{{if .Hold}}, hold {{num .Hold}} min{{end}}</li>{{end}}</ol></section>
+{{end}}

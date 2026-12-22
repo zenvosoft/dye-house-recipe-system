@@ -1,0 +1,11 @@
+{{define "content"}}
+<h1>{{if .D.New}}Add program{{else}}Edit program{{end}}</h1>
+<form method="post">
+{{csrf $}}
+{{formerror .D.F}}
+<section class="card"><div class="form-grid">{{input .D.F "code" "Code" "text" "required" "maxlength=30"}}{{input .D.F "name" "Name" "text" "required" "maxlength=80"}}{{input .D.F "start_t" "Start temperature, °C" "number" "required" "step=any"}}</div>{{if not .D.New}}{{checkbox .D.F "active" "In use"}}{{end}}</section>
+<section class="card"><h2>Steps</h2><p class="hint">Leave unused rows empty. A dosing stage is added at the start of its step. No rate means that the temperature changes at once, for example with a new bath.</p>
+<div class="table-wrap plain"><table class="entry"><thead><tr><th>Step</th><th>Add stage</th><th>°C per min</th><th>To °C</th><th>Hold, min</th></tr></thead><tbody>{{range .D.Steps}}<tr><td><input name="step_name_{{.N}}" value="{{.Name}}" maxlength="40" aria-label="Name of step {{.N}}">{{if .Problem}}<span class="field-error">{{.Problem}}</span>{{end}}</td><td><input type="number" min="1" max="9" name="step_dose_{{.N}}" value="{{.Dose}}" aria-label="Dosing stage of step {{.N}}"></td><td><input type="number" step="any" name="step_rate_{{.N}}" value="{{.Rate}}" aria-label="Rate of step {{.N}}"></td><td><input type="number" step="any" name="step_temp_{{.N}}" value="{{.Temp}}" aria-label="Temperature of step {{.N}}"></td><td><input type="number" step="any" name="step_hold_{{.N}}" value="{{.Hold}}" aria-label="Holding time of step {{.N}}"></td></tr>{{end}}</tbody></table></div></section>
+<div class="actions"><button type="submit">Save program</button><a class="button ghost" href="/programs">Cancel</a></div>
+</form>
+{{end}}

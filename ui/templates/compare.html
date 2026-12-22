@@ -1,0 +1,14 @@
+{{define "content"}}
+<h1>Compare two colours</h1>
+<form method="get" class="card">
+{{formerror .D.F}}
+<div class="grid two">
+<div><h2>Standard</h2><div class="form-grid three">{{input .D.F "l1" "L*" "number" "required" "step=any"}}{{input .D.F "a1" "a*" "number" "required" "step=any"}}{{input .D.F "b1" "b*" "number" "required" "step=any"}}</div></div>
+<div><h2>Sample</h2><div class="form-grid three">{{input .D.F "l2" "L*" "number" "required" "step=any"}}{{input .D.F "a2" "a*" "number" "required" "step=any"}}{{input .D.F "b2" "b*" "number" "required" "step=any"}}</div></div></div>
+<button type="submit">Compare</button></form>
+{{if .D.Results}}{{$d := index .D.Results 0}}
+<div class="pair"><div style="background:{{.D.Std.Hex}}"></div><div style="background:{{.D.Smp.Hex}}"></div></div>
+<p>The sample is <strong>{{$d.Words}}</strong>: ΔL* {{printf "%+.2f" $d.DL}}, Δa* {{printf "%+.2f" $d.DA}}, Δb* {{printf "%+.2f" $d.DB}}, ΔC* {{printf "%+.2f" $d.DC}}, ΔH* {{printf "%+.2f" $d.DH}}.</p>
+<div class="stats">{{range .D.Results}}<div class="stat"><strong>{{printf "%.2f" .DE}}</strong><span>{{if eq .Formula "cmc21"}}CMC (2:1){{else if eq .Formula "de2000"}}CIEDE2000{{else}}CIELAB distance ΔE*ab{{end}}</span></div>{{end}}</div>{{end}}
+<p class="hint">ΔE*ab = √(ΔL*² + Δa*² + Δb*²). CMC and CIEDE2000 weight lightness, chroma and hue as the eye does; their values are not interchangeable, so a tolerance belongs to its formula. CMC depends on which colour is the standard. The squares are only a rough picture.</p>
+{{end}}

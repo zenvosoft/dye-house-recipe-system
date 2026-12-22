@@ -1,0 +1,8 @@
+{{define "content"}}
+<div class="page-head"><h1>Machines</h1>{{if can $ "supervisor"}}<a class="button" href="/machines/new">Add machine</a>{{end}}</div>
+<div class="table-wrap"><table><thead><tr><th>Machine</th><th>Load, kg</th><th>Liquor, L</th><th class="num">Dye factor</th><th>Now</th><th>Last cleaned</th>{{if can $ "operator"}}<th></th>{{end}}</tr></thead>
+<tbody>{{range .D}}<tr><td>{{if can $ "supervisor"}}<a href="/machines/{{.Machine.ID}}/edit">{{.Machine.Code}}</a>{{else}}{{.Machine.Code}}{{end}} {{.Machine.Name}}{{if not .Machine.Active}} {{badge "muted" "Not in use"}}{{end}}</td><td>{{num .Machine.KgMin}} to {{num .Machine.KgMax}}</td><td>{{num .Machine.LMin}} to {{num .Machine.LMax}}</td><td class="num">{{num .Machine.Factor}} %</td><td>{{if .Busy}}<a href="/batches/{{.Now.ID}}">{{.Now.Code}}</a>{{else}}Free{{end}}{{if .Dirty}} {{badge "warn" "Dyed dark"}}{{end}}</td><td>{{if .Machine.CleanedAt.IsZero}}Never recorded{{else}}{{datetime .Machine.CleanedAt}}, {{.Machine.CleanedBy}}{{end}}</td>
+{{if can $ "operator"}}<td>{{if not .Busy}}<form method="post" action="/machines/{{.Machine.ID}}/clean">{{csrf $}}<button class="ghost small" type="submit">Record cleaning</button></form>{{end}}</td>{{end}}</tr>
+{{else}}<tr><td colspan="7" class="empty">No machines yet.</td></tr>{{end}}</tbody></table></div>
+<p class="hint">Dye factor: how much dye this machine needs for the shade of the laboratory recipe. 97 % means 3 % less dye. It applies to dyes, not to chemicals.</p>
+{{end}}

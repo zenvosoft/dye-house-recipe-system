@@ -1,0 +1,12 @@
+{{define "content"}}
+<div class="page-head"><h1>Dye lots</h1>{{if can $ "operator"}}<a class="button" href="/batches/new">Plan a dye lot</a>{{end}}</div>
+<form method="get" class="filters">
+<input type="search" name="q" value="{{.D.Q}}" placeholder="Lot, order, shade, customer" aria-label="Search">
+<select name="state" aria-label="State"><option value="">Any state</option>{{range .D.States}}<option value="{{.Value}}"{{if eq .Value $.D.State}} selected{{end}}>{{.Label}}</option>{{end}}</select>
+<button type="submit">Filter</button></form>
+<div class="table-wrap"><table>
+<thead><tr><th>Dye lot</th><th>Shade</th><th>Customer</th><th>Order</th><th>Machine</th><th class="num">kg</th><th class="num">Corrections</th><th class="num">ΔE</th><th>State</th></tr></thead>
+<tbody>{{range .D.Rows}}<tr><td><a href="/batches/{{.Batch.ID}}">{{.Batch.Code}}</a></td><td>{{template "swatch" .Shade.Std}} {{.Shade.Label}}</td><td>{{.Shade.Customer}}</td><td>{{.Batch.Order}}</td><td>{{.Machine.Code}}</td><td class="num">{{num .Batch.Kg}}</td><td class="num">{{.Batch.Round}}</td><td class="num">{{if .Has}}{{printf "%.2f" .M.DE}}{{end}}</td><td>{{template "lotstate" .Batch}}</td></tr>
+{{else}}<tr><td colspan="9" class="empty">No dye lots found.</td></tr>{{end}}</tbody></table></div>
+{{pager .D.Pager}}
+{{end}}

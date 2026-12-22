@@ -1,0 +1,9 @@
+{{define "content"}}
+<div class="page-head"><h1>Shades and recipes</h1>{{if can $ "supervisor"}}<div class="actions"><a class="button" href="/shades/new">Add shade</a><a class="button ghost" href="/shades/import">Import</a></div>{{end}}</div>
+<form method="get" class="filters"><input type="search" name="q" value="{{.D.Q}}" placeholder="Number, name, customer, substrate" aria-label="Search"><button type="submit">Search</button></form>
+<div class="table-wrap"><table><thead><tr><th></th><th>Shade</th><th>Substrate</th><th>Customer</th><th>Recipe</th><th class="num">Dye lots</th><th class="num">Last ΔE</th><th class="num">Tolerance</th></tr></thead>
+<tbody>{{range .D.Rows}}<tr><td>{{template "swatch" .Shade.Std}}</td><td><a href="/shades/{{.Shade.ID}}">{{.Shade.Label}}</a>{{if not .Shade.Active}} {{badge "muted" "Not in use"}}{{end}}</td><td>{{.Shade.Substrate}}</td><td>{{.Shade.Customer}}</td><td>{{if .Ready}}Version {{.Approved.No}}{{else}}{{badge "warn" "Not approved"}}{{end}}</td><td class="num">{{.Lots}}</td><td class="num">{{if .HasLast}}{{printf "%.2f" .LastDE}}{{end}}</td><td class="num">{{num .Shade.Tolerance}}</td></tr>
+{{else}}<tr><td colspan="8" class="empty">No shades found.</td></tr>{{end}}</tbody></table></div>
+{{pager .D.Pager}}
+<p class="hint">The colour squares are calculated from L*a*b* and are only a help to find a shade. Never judge a colour on a screen.</p>
+{{end}}

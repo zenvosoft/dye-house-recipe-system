@@ -1,0 +1,21 @@
+{{define "content"}}
+{{$m := .D.Material}}
+<div class="page-head"><h1>{{$m.Label}}{{if not $m.Active}} {{badge "muted" "Not in use"}}{{end}}</h1>{{if can $ "supervisor"}}<a class="button ghost" href="/materials/{{$m.ID}}/edit">Edit</a>{{end}}</div>
+<p>{{if $m.IsDye}}{{$m.Class}} dye{{else}}Chemical or auxiliary{{end}}, {{num $m.Price}} per kg</p>
+<h2>Lots</h2>
+{{range .D.Lots}}<section class="card stock">
+<h3>Lot {{.Lot}} {{if eq .State "approved"}}{{if .Expired}}{{badge "bad" "Past its date"}}{{else}}{{badge "good" "Approved"}}{{end}}{{else if eq .State "blocked"}}{{badge "bad" "Blocked"}}{{else}}{{badge "warn" "Strength not checked"}}{{end}}</h3>
+<p>Strength {{num .Strength}} % · {{printf "%.3f" .Left}} of {{printf "%.3f" .Received}} kg left{{if not .Expires.IsZero}} · use until {{date .Expires}}{{end}} · received {{date .CreatedAt}}{{if .Note}}<br>{{.Note}}{{end}}</p>
+{{if can $ "supervisor"}}{{$l := .}}<div class="grid two"><form method="post" action="/lots/{{.ID}}/judge" class="inline">{{csrf $}}
+<div class="field"><label for="s{{.ID}}">Strength, %</label><input id="s{{.ID}}" name="strength" type="number" step="any" value="{{num .Strength}}" required></div>
+<div class="field"><label for="t{{.ID}}">State</label><select id="t{{.ID}}" name="state">{{range $.D.States}}<option value="{{.Value}}"{{if or (eq .Value $l.State) (and (eq $l.State "waiting") (eq .Value "approved"))}} selected{{end}}>{{.Label}}</option>{{end}}</select></div>
+<div class="field"><label for="n{{.ID}}">Note</label><input id="n{{.ID}}" name="note" maxlength="200" value="{{.Note}}"></div><button type="submit">Save check</button></form>
+<form method="post" action="/lots/{{.ID}}/count" class="inline">{{csrf $}}<div class="field"><label for="c{{.ID}}">Counted, kg</label><input id="c{{.ID}}" name="left" type="number" step="any" min="0" required></div><button class="ghost" type="submit">Correct stock</button></form></div>{{end}}
+</section>{{else}}<p class="card empty">No lots received.</p>{{end}}
+{{if and $m.Active (can $ "operator")}}<form method="post" action="/materials/{{$m.ID}}/lot" class="card">{{csrf $}}<h2>Receive a lot</h2>
+{{formerror .D.F}}<div class="form-grid">{{input .D.F "lot" "Lot of the supplier" "text" "required" "maxlength=40"}}{{input .D.F "received" "Weight, kg" "number" "required" "step=any"}}{{input .D.F "expires" "Use until" "date"}}</div><button type="submit">Receive</button></form>{{end}}
+<p class="hint">Strength is the colour strength of the lot against the laboratory standard = 100 %. For a chemical it is the content against the grade that the recipes assume. The program divides every recipe amount by it.</p>
+<h2>Approved recipes with this material</h2>
+<div class="table-wrap"><table><thead><tr><th>Shade</th><th>Recipe</th><th class="num">Amount</th></tr></thead><tbody>{{range .D.Recipes}}<tr><td><a href="/shades/{{.Shade.ID}}">{{.Shade.Label}}</a></td><td><a href="/recipes/{{.Recipe.ID}}">Version {{.Recipe.No}}</a></td><td class="num">{{.AmountText}} {{.UnitText}}</td></tr>{{else}}<tr><td colspan="3" class="empty">None.</td></tr>{{end}}</tbody></table></div>
+{{template "history" .D.History}}
+{{end}}

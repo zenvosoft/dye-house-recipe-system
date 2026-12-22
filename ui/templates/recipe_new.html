@@ -1,0 +1,13 @@
+{{define "content"}}
+<h1>Add recipe version for {{.D.Shade.Label}}</h1>
+{{if not .D.Programs}}<p class="flash">There is no dyeing program yet. <a href="/programs/new">Add a program</a></p>{{end}}
+<form method="post" class="card narrow left">
+{{csrf $}}
+{{formerror .D.F}}
+{{input .D.F "reason" "Reason for this version" "text" "required" "maxlength=200"}}
+{{choose .D.F "program_id" "Program" .D.Programs "required"}}
+{{input .D.F "ratio" "Liquor, litres per kg" "number" "required" "step=any"}}
+{{if .D.Copies}}{{choose .D.F "copy_from" "Copy lines from" .D.Copies}}{{end}}
+<div class="actions"><button type="submit">Add version</button><a class="button ghost" href="/shades/{{.D.Shade.ID}}">Cancel</a></div>
+</form>
+{{end}}

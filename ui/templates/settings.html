@@ -1,0 +1,22 @@
+{{define "content"}}
+<h1>Settings</h1>
+<form method="post" class="card narrow left">
+{{csrf $}}
+{{formerror .D}}
+{{input .D "site" "Dye house" "text" "maxlength=80"}}
+<h2>Machine contamination</h2>
+{{input .D "dark_l" "A shade is dark below L*" "number" "required" "step=any"}}
+{{input .D "light_l" "A shade is light above L*" "number" "required" "step=any"}}
+<p class="hint">After a dark shade the machine must be cleaned before a light one.</p>
+<h2>Measurement</h2>
+{{input .D "places" "Least number of measured places" "number" "required" "min=1" "max=6"}}
+{{input .D "unlevel" "Largest difference between places" "number" "required" "step=any"}}
+<p class="hint">Uses the difference formula of the shade.</p>
+<h2>Weighing and liquor</h2>
+{{input .D "dye_tol" "Tolerance for dyes, %" "number" "required" "step=any"}}
+{{input .D "aux_tol" "Tolerance for chemicals, %" "number" "required" "step=any"}}
+{{input .D "liquor_tol" "Largest change of the liquor ratio, %" "number" "required" "step=any"}}
+<p class="hint">New weighing tolerances apply to dye lots that are planned from now on. All values here are starting points: set the ones your dye house has proven.</p>
+<button type="submit">Save settings</button>
+</form>
+{{end}}
